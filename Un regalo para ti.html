@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Un regalo para ti</title>
+<meta name="claude:search" content="Una caja de regalo navideña animada para móvil. Es una caja 3D con moño que se gira manteniendo pulsado y se abre rasgando el papel; dentro hay tres tarjetas de regalo.">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#14234b;--fondo:#0a1230;--rojo:#c81e3a;--rojo2:#8f0f27;--oro:#f4c35a;--nieve:#f5f8ff;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 50% 55%,var(--noche),var(--fondo) 75%);color:var(--nieve);font-family:Figtree,system-ui,sans-serif;overflow:hidden;display:grid;place-items:center;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+h1{position:fixed;top:calc(9% + env(safe-area-inset-top,0px));left:20px;right:20px;font:400 clamp(1.7rem,8vw,2.6rem)/1.2 "Young Serif",Georgia,serif}
+p.pista{position:fixed;bottom:calc(92px + env(safe-area-inset-bottom,0px));left:20px;right:20px;opacity:.8}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.carta{position:fixed;width:min(86vw,360px);padding:28px 22px;border-radius:18px;background:var(--nieve);color:#14234b;z-index:2;opacity:0;visibility:hidden;transform:translateY(60px) scale(.6);transition:.6s cubic-bezier(.3,1.4,.5,1)}
+.carta.ver{opacity:1;visibility:visible;transform:none;transition-delay:.45s}
+.carta h2{font:400 1.7rem "Young Serif",Georgia,serif;color:var(--rojo);margin-bottom:12px}
+.carta p{line-height:1.6;margin-bottom:20px}
+.carta button{background:var(--rojo);color:#fff;border:0;border-radius:30px;padding:12px 24px;font-weight:600}
+#escena{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;z-index:0;pointer-events:auto;touch-action:none;cursor:grab;transition:opacity .5s}
+#escena.fuera{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+#barra{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:1}
+#barra button{border:1.5px solid var(--oro);background:#0a1230cc;color:var(--nieve);border-radius:30px;padding:11px 16px}
+#barra button[aria-pressed="true"]{background:var(--oro);color:#14234b;font-weight:600}
+h1,p.pista{pointer-events:none;z-index:1}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.carta{transition:none}}
+.carta{width:min(90vw,380px);max-height:92%;overflow-y:auto;padding:4px;background:none;color:var(--nieve)}
+.carta h2{color:var(--oro);margin-bottom:14px}
+.t{display:flex;gap:14px;align-items:center;text-align:left;padding:18px 16px;margin-bottom:12px;border-radius:16px;box-shadow:0 8px 20px #0007}
+.t span{font-size:1.7rem}
+.t h3{font:400 1.25rem "Young Serif",Georgia,serif}
+.carta .t p{margin:4px 0 0;font-size:.92rem;line-height:1.4}
+.t small{display:block;margin-top:8px;color:var(--oro)}
+.cine{background:linear-gradient(135deg,#2b2f55,#11142b);border:2px dashed var(--oro)}
+.cena{background:linear-gradient(135deg,#7d1231,#46081c);border:1px solid #f4c35a88}
+.gift{background:linear-gradient(90deg,transparent 78%,#c81e3a 78% 88%,transparent 88%),radial-gradient(#ffffff55 1.5px,transparent 2px) 0 0/22px 22px,#0f6b47;border:2px solid var(--oro)}
+.gift div{padding-right:18%}
+.carta .gift button{margin-top:12px;background:var(--oro);color:#14234b;padding:10px 22px}
+#pases{position:fixed;inset:0;z-index:4;display:grid;place-items:center;padding:calc(32px + env(safe-area-inset-top,0px)) 24px calc(32px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle,#14234b,#0a1230 75%);cursor:pointer}
+#frase{font:400 clamp(1.8rem,9vw,2.6rem)/1.3 "Young Serif",Georgia,serif;animation:entra .7s both}
+#aprobar{display:inline-block;margin-top:28px;padding:16px 34px;border-radius:40px;background:#25d366;color:#06291a;font:600 1.1rem Figtree,system-ui,sans-serif;text-decoration:none}
+#avance{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom,0px));opacity:.6}
+@keyframes entra{from{opacity:0;transform:translateX(40px)}}
+@media (prefers-reduced-motion:reduce){#frase{animation:none}}
+#ramo{position:absolute;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s}
+#texto{position:relative;z-index:1}
+#pases.final{cursor:default;align-items:start;padding-top:calc(9vh + env(safe-area-inset-top,0px))}
+#pases.final #ramo{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="escena" aria-label="Caja de regalo envuelta. Deslice el dedo para rasgar el papel o mantenga pulsado para girarla." role="img"></canvas>
+<h1 id="titulo">Tienes un regalo</h1>
+<div class="carta" id="carta" role="dialog" aria-labelledby="saludo">
+  <h2 id="saludo"></h2>
+  <article class="t cine"><span>🎬🍿</span><div><h3>Salida al cine</h3><p>Tú eliges la película, yo invito las palomitas.</p></div></article>
+  <article class="t cena"><span>🍽️🕯️</span><div><h3>Una cena</h3><p>Una noche para los dos, sin prisas.</p></div></article>
+  <article class="t gift"><span>🎄🎁</span><div><h3>Gift card navideña</h3><p>Vale por un capricho a tu elección.</p><small id="firma"></small><button id="acceder">Acceder</button></div></article>
+  <button id="cerrar"></button>
+</div>
+<div id="pases" role="button" tabindex="0" hidden><canvas id="ramo" aria-hidden="true"></canvas><div id="texto" aria-live="polite"><p id="frase"></p><a id="aprobar" target="_blank" rel="noopener" hidden>Aprobar ✅</a></div><span id="avance"></span></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// PERSONALICE AQUÍ
+const SALUDO = "¡Feliz Navidad!";
+const FIRMA = "Con cariño, de mí para ti";
+
+const $ = id => document.getElementById(id);
+$("saludo").textContent = SALUDO;
+$("firma").textContent = FIRMA;
+const c = $("c"), x = c.getContext("2d");
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W, H, confeti = [];
+function medir(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+addEventListener("resize",medir); medir();
+const nieve = Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2,v:.0004+Math.random()*.0009}));
+function pintar(t){
+  x.clearRect(0,0,W,H);
+  x.fillStyle="#ffffffaa";
+  for(const n of nieve){
+    n.y=(n.y+n.v)%1;
+    x.beginPath();x.arc(n.x*W+Math.sin(t/900+n.r*9)*8,n.y*H,n.r,0,7);x.fill();
+  }
+  confeti=confeti.filter(p=>p.y<H+20);
+  for(const p of confeti){
+    p.vy+=.25;p.vx*=.98;p.x+=p.vx;p.y+=p.vy;p.a+=.2;
+    x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-4,-3,8,6*Math.abs(Math.cos(p.a)));x.restore();
+  }
+  if(!quieto) requestAnimationFrame(pintar);
+}
+requestAnimationFrame(pintar);
+
+const esc=$("escena");
+let abierto=false, T=null;
+function carta(){$("carta").classList.add("ver");$("titulo").hidden=true;esc.classList.add("fuera");}
+function fiesta(){navigator.vibrate?.(80);if(!quieto)for(let i=0;i<160;i++)confeti.push({x:W/2,y:H/2,vx:(Math.random()-.5)*18,vy:-Math.random()*16-2,a:Math.random()*6,c:["#f4c35a","#c81e3a","#f5f8ff","#38b77a"][i%4]})}
+
+function papel(an,al){
+  const cv=document.createElement("canvas");cv.width=an*2;cv.height=al*2;
+  const g=cv.getContext("2d");g.scale(2,2);
+  g.fillStyle="#0f6b47";g.fillRect(0,0,an,al);
+  g.textAlign="center";g.textBaseline="middle";
+  for(let f=0,y=30;y<al;y+=72,f++)for(let px=(f%2)*40+20,i=f;px<an;px+=80,i++){
+    g.font=(i%2?34:40)+"px serif";g.fillStyle=i%2?"#f5f8ff":"#f4c35a";
+    g.fillText(["\u2744","\u2605","\u2744","\u25B2"][i%4],px,y);
+  }
+  g.fillStyle="#c81e3a";g.fillRect(an*.43,0,an*.14,al);
+  if(al===an)g.fillRect(0,al*.43,an,al*.14);
+  g.fillStyle="#f4c35a";g.fillRect(an*.43,0,7,al);g.fillRect(an*.57-7,0,7,al);
+  return cv;
+}
+function iniciar(){
+  const R=new THREE.WebGLRenderer({canvas:esc,antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio||1,3));
+  const S=new THREE.Scene(), cam=new THREE.PerspectiveCamera(35,1,.1,100);
+  S.add(new THREE.AmbientLight(0xffffff,.65));
+  const luz=new THREE.DirectionalLight(0xffffff,.55);luz.position.set(-3,8,5);S.add(luz);
+  const grupo=new THREE.Group();S.add(grupo);
+  const mat=col=>new THREE.MeshLambertMaterial({color:col});
+  const caja=(a,b,d,m)=>new THREE.Mesh(new THREE.BoxGeometry(a,b,d),m);
+  const rojo=mat(0xc81e3a), dentro=mat(0x5a0a19), oro=mat(0xf4c35a);
+  const base=caja(2.4,1.2,2.4,[rojo,rojo,dentro,rojo,rojo,rojo]);base.position.y=-.1;grupo.add(base);
+  const bisagra=new THREE.Group();bisagra.position.set(0,.5,-1.22);grupo.add(bisagra);
+  const tapa=caja(2.44,.25,2.44,rojo);tapa.position.set(0,.125,1.22);bisagra.add(tapa);
+  const cinta=caja(.34,.02,2.45,oro);cinta.position.y=.13;tapa.add(cinta);
+
+  const caras=[[512,310],[512,310],[512,512],[512,512],[512,310],[512,310]].map(t=>{
+    const map=new THREE.CanvasTexture(papel(t[0],t[1]));
+    map.anisotropy=R.capabilities.getMaxAnisotropy();
+    return new THREE.MeshLambertMaterial({map,alphaTest:.5});
+  });
+  const env=caja(2.49,1.52,2.49,caras);env.position.y=.035;grupo.add(env);
+  const lazo=new THREE.Group();lazo.position.y=.81;grupo.add(lazo);
+  const satin=new THREE.MeshPhongMaterial({color:0xe9ac32,specular:0xfff0c0,shininess:60,side:THREE.DoubleSide});
+  const filo=new THREE.LineBasicMaterial({color:0xfff0b8});
+  function cinta3d(punto,ancho){
+    const geo=new THREE.PlaneGeometry(1,1,64,6),p=geo.attributes.position,bordes=[[],[]];
+    for(let k=0;k<p.count;k++){
+      const col=k%65,fila=Math.floor(k/65),u=col/64,v=fila/6-.5,[x,y,z]=punto(u,v);
+      const zz=z+v*ancho(u),yy=y+Math.cos(v*9.42)*.012;
+      p.setXYZ(k,x,yy,zz);
+      if(fila===0||fila===6)bordes[fila?1:0][col]=new THREE.Vector3(x,yy+.004,zz);
+    }
+    geo.computeVertexNormals();
+    const m=new THREE.Mesh(geo,satin);
+    bordes.forEach(b=>m.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(b),filo)));
+    lazo.add(m);return m;
+  }
+  [-1,1].forEach(l=>{
+    const asa=cinta3d(u=>[l*.92*Math.sin(Math.PI*u),.09+.22*Math.sin(Math.PI*u)+.2*Math.sin(2*Math.PI*u),0],
+      u=>.16+.46*Math.pow(Math.max(0,Math.sin(Math.PI*u)),.8));
+    asa.rotation.y=l*.22;
+    cinta3d((u,v)=>{const d=u-(u>.8?(u-.8)*(.9-1.8*Math.abs(v)):0);
+      return [l*(.08+.62*d+.05*Math.sin(d*7)),.1-.08*d+.035*Math.sin(d*9),.1+.95*d]},u=>.2+.18*u);
+  });
+  const nudo=new THREE.Mesh(new THREE.SphereGeometry(.17,40,28),satin);nudo.scale.set(1,.8,1.25);nudo.position.y=.14;lazo.add(nudo);
+
+  function medida(){
+    R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+    const d=Math.max(9,(2.5/.68/2)/(Math.tan(17.5*Math.PI/180)*cam.aspect));
+    cam.position.set(0,d*.83,d*.56);cam.lookAt(0,0,0);
+  }
+  addEventListener("resize",medida);medida();
+
+  const rayo=new THREE.Raycaster(), rotas=new Set();
+  let previo=null, apertura=0, caida=0;
+  function mordida(g,px,py,r){
+    g.beginPath();
+    for(let i=0;i<14;i++){const a=i/14*6.283,k=r*(.65+Math.random()*.6);g.lineTo(px+Math.cos(a)*k,py+Math.sin(a)*k)}
+    g.closePath();g.fill();
+  }
+  function rasgar(cx,cy){
+    rayo.setFromCamera({x:cx/innerWidth*2-1,y:1-cy/innerHeight*2},cam);
+    const h=rayo.intersectObject(env)[0];
+    if(!h)return;
+    const i=h.face.materialIndex, m=caras[i].map, cv=m.image, g=cv.getContext("2d");
+    const px=h.uv.x*cv.width/2, py=(1-h.uv.y)*cv.height/2;
+    g.globalCompositeOperation="source-atop";g.fillStyle="#fff4e0";mordida(g,px,py,48);
+    g.globalCompositeOperation="destination-out";mordida(g,px,py,38);
+    m.needsUpdate=true;
+    for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+      const u=Math.floor((h.uv.x+a*.06)*10),v=Math.floor((h.uv.y+b*.06)*10);
+      if(u>=0&&u<10&&v>=0&&v<10)rotas.add(i+":"+u+","+v);
+    }
+    if(!quieto&&Math.random()<.4)confeti.push({x:cx,y:cy,vx:(Math.random()-.5)*8,vy:-4,a:Math.random()*6,c:Math.random()<.5?"#0f6b47":"#c81e3a"});
+    if(rotas.size>=55)abrir();
+  }
+  function abrir(){
+    if(abierto)return;abierto=true;previo=null;
+    caida=performance.now();
+  }
+  const ejeX=new THREE.Vector3(1,0,0),ejeY=new THREE.Vector3(0,1,0),giro=new THREE.Quaternion(),recto=new THREE.Quaternion();
+  let gesto=null, espera=0, inicio=null;
+  const soltar=()=>{clearTimeout(espera);previo=gesto=null;grupo.scale.setScalar(1);esc.style.cursor=""};
+  esc.onpointerdown=e=>{
+    if(abierto||!e.isPrimary)return;esc.setPointerCapture(e.pointerId);
+    previo=inicio=[e.clientX,e.clientY];gesto=null;
+    espera=setTimeout(()=>{gesto="girar";grupo.scale.setScalar(1.07);esc.style.cursor="grabbing";navigator.vibrate?.(40)},450);
+  };
+  esc.onpointermove=e=>{
+    if(!previo||abierto||!e.isPrimary)return;
+    if(!gesto){
+      if(Math.hypot(e.clientX-inicio[0],e.clientY-inicio[1])<10)return;
+      clearTimeout(espera);gesto="rasgar";
+    }
+    const [ax,ay]=previo,dx=e.clientX-ax,dy=e.clientY-ay;
+    if(gesto==="girar"){
+      grupo.quaternion.premultiply(giro.setFromAxisAngle(ejeY,dx*.012)).premultiply(giro.setFromAxisAngle(ejeX,dy*.012));
+    }else{
+      const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/10));
+      for(let i=0;i<=n&&!abierto;i++)rasgar(ax+dx*i/n,ay+dy*i/n);
+    }
+    if(!abierto)previo=[e.clientX,e.clientY];
+  };
+  esc.onpointerup=esc.onpointercancel=soltar;
+  esc.oncontextmenu=e=>e.preventDefault();
+  esc.tabIndex=0;esc.onkeydown=e=>{if(e.key==="Enter")abrir()};
+
+  // las tres tarjetas dentro de la caja
+  const tarjetas=[["CINE","#2b2f55"],["CENA","#7d1231"],["GIFT CARD","#0f6b47"]].map(([txt,col],i)=>{
+    const cv=document.createElement("canvas");cv.width=256;cv.height=512;
+    const g=cv.getContext("2d");g.fillStyle=col;g.fillRect(0,0,256,512);
+    g.strokeStyle="#f4c35a";g.lineWidth=14;g.strokeRect(14,14,228,484);
+    g.translate(128,256);g.rotate(-Math.PI/2);g.fillStyle="#f5f8ff";g.font="bold 56px serif";g.textAlign="center";g.textBaseline="middle";g.fillText(txt,0,0);
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(.66,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide}));
+    m.rotation.set(-Math.PI/2,0,(1-i)*.08);m.position.set((i-1)*.73,.51,0);m.visible=false;grupo.add(m);return m;
+  });
+  let festejado=false, mostrada=false;
+  (function cuadro(t){
+    requestAnimationFrame(cuadro);
+    if(caida){
+      const s=(performance.now()-caida)/1000;
+      grupo.quaternion.slerp(recto,.12);
+      env.position.y=.035-s*s*9;env.scale.setScalar(1+s*.5);lazo.position.y=.81+s*6;lazo.rotation.y=s*6;
+      if(s>.6){env.visible=lazo.visible=false;apertura=Math.min(1,(s-.6)/.9);bisagra.rotation.x=-1.9*(1-Math.pow(1-apertura,3))}
+      tarjetas.forEach((m,i)=>{m.visible=s>.6;const k=Math.max(0,Math.min(1,(s-1.4-i*.2)/.6));m.position.y=.51+k*.9;m.rotation.x=-Math.PI/2+k*.5});
+      if(s>.9&&!festejado){festejado=true;fiesta()}
+      if(s>3&&!mostrada){mostrada=true;carta()}
+    }
+    R.render(S,cam);
+  })(0);
+  T={abrir,cerrar(){location.reload()}};
+}
+if(window.THREE){try{iniciar()}catch(e){T=null}}
+if(!T)carta();
+const FRASES=["Es un momento apropiado para pedirte…","Si quieres ser…","Acreedora de esta Gift Card","¿Qué pasó? ¿Te asustaste? 😂","Solicitud de aprobación"];
+let paso=0;
+$("aprobar").href="https://wa.me/51935780128?text="+encodeURIComponent("¡Solicitud aprobada! 🎁💚");
+function mostrar(){
+  const f=$("frase"),fin=paso===FRASES.length-1;
+  f.textContent=FRASES[paso];f.style.animation="none";f.offsetWidth;f.style.animation="";
+  $("aprobar").hidden=!fin;
+  $("pases").classList.toggle("final",fin);
+  if(fin)tulipanes();
+  $("avance").textContent=fin?"":"Toca para continuar · "+(paso+1)+"/"+FRASES.length;
+}
+let florecer=null;
+function tulipanes(){
+  if(!window.THREE)return;
+  if(florecer)return florecer();
+  let R;try{R=new THREE.WebGLRenderer({canvas:$("ramo"),antialias:true,alpha:true})}catch(e){return}
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100),ramo=new THREE.Group();S.add(ramo);
+  S.add(new THREE.HemisphereLight(0xffffff,0x6677aa,.85));
+  const l=new THREE.DirectionalLight(0xffffff,.35);l.position.set(3,5,6);S.add(l);
+  const blanco=new THREE.MeshPhongMaterial({color:0xfdfcf5,emissive:0x2a2a22,shininess:25,side:THREE.DoubleSide});
+  const verde=new THREE.MeshPhongMaterial({color:0x3f8f4e,side:THREE.DoubleSide});
+  // pétalo: superficie curva en copa con punta
+  function petalo(r){
+    const g=new THREE.PlaneGeometry(1,1,12,16),p=g.attributes.position;
+    for(let k=0;k<p.count;k++){
+      const u=p.getX(k)*2,v=p.getY(k)+.5;
+      const radio=r*(.12+.88*Math.sin(Math.min(1,v*.82+.04)*Math.PI*.72));
+      const ang=u*.68*Math.pow(Math.max(0,1-Math.pow(v,4)),.6);
+      p.setXYZ(k,Math.sin(ang)*radio,v*.8,Math.cos(ang)*radio);
+    }
+    g.computeVertexNormals();return g;
+  }
+  const fuera=petalo(.31),dentro=petalo(.27),flores=[];
+  const atado=new THREE.Vector3(0,-1.6,0);
+  [[0,1.35,0],[-.62,1.05,.15],[.62,1.1,.1],[-.33,.62,.55],[.36,.55,.55],[-.98,.5,-.1],[.98,.56,-.1],[-.3,1.25,-.5],[.34,1.3,-.5]].forEach(([x,y,z],i)=>{
+    const fin=new THREE.Vector3(x,y,z),medio=new THREE.Vector3(x*.25,(y-1.6)/2,z*.3);
+    const curva=new THREE.QuadraticBezierCurve3(atado,medio,fin);
+    ramo.add(new THREE.Mesh(new THREE.TubeGeometry(curva,24,.035,8),verde));
+    const cola=new THREE.Vector3(-x*.3,-2.4,z*.2);
+    ramo.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(atado,cola),4,.035,8),verde));
+    const flor=new THREE.Group();flor.position.copy(fin);
+    flor.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),curva.getTangent(1));
+    for(let n=0;n<6;n++){const m=new THREE.Mesh(n%2?dentro:fuera,blanco);m.rotation.y=n*Math.PI/3+i;flor.add(m)}
+    ramo.add(flor);flores.push(flor);
+  });
+  [-1,1,-.5,.55].forEach((d,i)=>{
+    const g=new THREE.PlaneGeometry(1,1,4,16),p=g.attributes.position;
+    for(let k=0;k<p.count;k++){
+      const u=p.getX(k),v=p.getY(k)+.5;
+      p.setXYZ(k,d*v*v*1.1+u*.36*Math.sin(Math.PI*v),v*(i<2?1.9:2.3),Math.abs(u)*.25+(i<2?.25:-.3));
+    }
+    g.computeVertexNormals();const m=new THREE.Mesh(g,verde);m.position.copy(atado);ramo.add(m);
+  });
+  const oro=new THREE.MeshPhongMaterial({color:0xe9ac32,shininess:60});
+  const aro=new THREE.Mesh(new THREE.TorusGeometry(.19,.07,12,32),oro);aro.position.copy(atado);aro.rotation.x=Math.PI/2;ramo.add(aro);
+  [-1,1].forEach(d=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.2,.055,10,28),oro);t.position.set(d*.22,-1.6,.25);t.scale.y=.6;t.rotation.z=d*.3;ramo.add(t)});
+  let t0=0;
+  function medida(){
+    const w=innerWidth,h=Math.round(innerHeight*.66);
+    R.setSize(w,h,false);const e=$("ramo").style;e.left="0";e.top="auto";e.bottom="0";e.width=w+"px";e.height=h+"px";
+    cam.aspect=w/h;cam.updateProjectionMatrix();
+    cam.position.set(0,.3,Math.max(7.6,1.5/(.315*cam.aspect)));cam.lookAt(0,-.1,0);
+  }
+  addEventListener("resize",medida);medida();
+  florecer=()=>{t0=performance.now()};florecer();
+  (function cuadro(){
+    requestAnimationFrame(cuadro);
+    if($("pases").hidden)return;
+    const s=quieto?9:(performance.now()-t0)/1000,k=1-Math.pow(1-Math.min(1,s/1.6),3);
+    ramo.scale.setScalar(.2+.8*k);ramo.rotation.y=quieto?0:Math.sin(s*.7)*.45;
+    flores.forEach((f,i)=>f.scale.setScalar(Math.max(.01,Math.min(1,(s-.5-i*.12)/.7))));
+    R.render(S,cam);
+  })();
+}
+$("acceder").onclick=()=>{paso=0;$("pases").hidden=false;mostrar();$("pases").focus()};
+$("pases").onclick=()=>{if(paso<FRASES.length-1){paso++;mostrar()}};
+$("pases").onkeydown=e=>{if(e.key==="Enter"&&e.target===$("pases"))$("pases").click()};
+$("cerrar").textContent="Envolver otra vez";
+$("cerrar").onclick=()=>location.reload();
+</script>
+</body>
+</html>
